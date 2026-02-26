@@ -12,7 +12,7 @@ USER_INFO=$($PSQL "SELECT games_played, best_game FROM users WHERE username='$US
 if [[ -z $USER_INFO ]]
 then
   echo "Welcome, $USERNAME! It looks like this is your first time here."
-  $PSQL "INSERT INTO users(username) VALUES('$USERNAME')"
+  $PSQL "INSERT INTO users(username, games_played) VALUES('$USERNAME', 0)" > /dev/null
 else
   GAMES=$(echo $USER_INFO | cut -d'|' -f1)
   BEST=$(echo $USER_INFO | cut -d'|' -f2)
@@ -42,9 +42,9 @@ do
     NEW_PLAYED=$(( PLAYED + 1 ))
     if [[ -z $BEST || $GUESSES -lt $BEST ]]
     then
-      $PSQL "UPDATE users SET games_played=$NEW_PLAYED, best_game=$GUESSES WHERE username='$USERNAME'"
+      $PSQL "UPDATE users SET games_played=$NEW_PLAYED, best_game=$GUESSES WHERE username='$USERNAME'" > /dev/null
     else
-      $PSQL "UPDATE users SET games_played=$NEW_PLAYED WHERE username='$USERNAME'"
+      $PSQL "UPDATE users SET games_played=$NEW_PLAYED WHERE username='$USERNAME'" > /dev/null
     fi
     break
   elif [[ $GUESS -gt $SECRET ]]
